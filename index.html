@@ -590,7 +590,7 @@ function effRates(){
 }
 function renderRates(){
   const r=effRates();
-   $("rates").innerHTML="排出確率"+[5,4,3].map(k=>
+   $("rates").innerHTML="排出確率"+[3,4,5].map(k=>
     '<span class="grp">'+sparkRow(k,10)+'<span class="pct">'+r[k].toFixed(1)+'%</span></span>').join("")+
     '<span style="margin:0 4px">（所持状況を反映）</span>';
 }
