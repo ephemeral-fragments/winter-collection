@@ -557,6 +557,7 @@ function rarHTML(rarity,size){
 $("galleryBtn").innerHTML=sparkle(10,"gold")+'<span class="lbl">ギャラリー</span>';
 $("drawL1").innerHTML=sparkle(10,"gold")+'<span class="t">SINGLE SUMMON</span>'+sparkle(10,"gold");
 $("idleBg").src=D.bg.idle; $("summonBg").src=D.bg.summon; $("resultBg").src=D.bg.summon; $("flashBgImg").src=D.bg.summon;
+["idleBg","summonBg","resultBg","flashBgImg"].forEach(id=>{const im=$(id);if(im.decode)im.decode().catch(()=>{});});
 
 /* ---- snow: 30 flakes + 5 crystals ---- */
 (function snow(){
@@ -598,7 +599,7 @@ renderRates();
 
 /* ---- pickup rotation 4.2s, crossfade 1.6s ---- */
 let pickIdx=Math.floor(Math.random()*ITEMS.length);
-let pickFront=$("pickA"),pickBack=$("pickB"),pickTimer=null,plateBusy=false;
+let pickFront=$("pickA"),pickBack=$("pickB"),pickTimer=null,plateBusy=false,pickSeq=0;
 function setPlate(it){
   const row=$("plateRow");
   $("pickExhibit").textContent="EXHIBIT "+pad(it.no);
@@ -606,8 +607,10 @@ function setPlate(it){
   row.classList.remove("fade-swap");void row.offsetWidth;row.classList.add("fade-swap");
 }
 function showPickup(it,immediate){
+  const seq=++pickSeq;
   const img=new Image();
   img.onload=()=>{
+    if(seq!==pickSeq)return;
     pickBack.src=it.img;pickBack.classList.add("on");pickFront.classList.remove("on");
     const t=pickFront;pickFront=pickBack;pickBack=t;
     if(immediate){$("pickExhibit").textContent="EXHIBIT "+pad(it.no);
@@ -626,7 +629,19 @@ prepNext();
 function startPickup(){stopPickup();pickTimer=setInterval(()=>{
   pickIdx=(nextPick==null?pickIdx:nextPick);showPickup(ITEMS[pickIdx]);prepNext();
 },4200);}
-function stopPickup(){if(pickTimer)clearInterval(pickTimer);pickTimer=null;}
+function stopPickup(invalidate){if(pickTimer)clearInterval(pickTimer);pickTimer=null;if(invalidate)pickSeq++;}
+/* set pickup instantly with no crossfade (used when returning from result,
+   so no illustration change happens underneath the result fade-out) */
+function setPickupImmediate(it){
+  pickSeq++;
+  [pickFront,pickBack].forEach(im=>{im.style.transition="none";});
+  pickFront.src=it.img;pickFront.classList.add("on");
+  pickBack.classList.remove("on");
+  $("pickExhibit").textContent="EXHIBIT "+pad(it.no);
+  $("pickRar").innerHTML=rarHTML(it.rarity,12);
+  void pickFront.offsetWidth;
+  [pickFront,pickBack].forEach(im=>{im.style.transition="";});
+}
 startPickup();
 
 /* ---- holo card ---- */
@@ -821,11 +836,14 @@ function setMode(mode){
   row+="</span>";
   cap.innerHTML=row+'<div class="word">'+m.word+"</div>";
 }
-function summon(result,done){
+function summon(result,ready,done){
   const layer=$("summonLayer"),wrap=$("starWrap");
   const rarity=result.item.rarity;
   const DUR=rarity===3?2100:rarity===4?2600:3500;
+  /* summon layer is opaque from the first painted frame; hide the idle
+     layer in the same task so its illustration can never show through */
   layer.classList.remove("hidden");
+  $("idleLayer").style.visibility="hidden";
   const sky=$("summonBg");sky.style.animation="none";void sky.offsetWidth;
   sky.style.animation="";sky.style.animationDuration=DUR+"ms";
   let shed="";
@@ -857,15 +875,22 @@ function summon(result,done){
   summonDone=(skip)=>{
     if(finished)return;finished=true;
     summonTimers.forEach(clearTimeout);summonTimers=[];
-    if(skip){layer.classList.add("hidden");done();return;}
     const flash=$("flash"),prism=$("prism"),fbg=$("flashBg");
+    /* Reveal only once the result image is decoded. done() makes the
+       result layer fully opaque first, then the summon/flash layers are
+       hidden in the same task, so no frame ever shows the idle screen
+       (or a blank card) between summon and result. The flash overlay
+       stays on top and fades out over the result. */
+    const reveal=()=>{
+      done();
+      layer.classList.add("hidden");fbg.classList.add("hidden");
+      setTimeout(()=>{flash.classList.remove("burst");prism.classList.remove("burst");},720);
+    };
+    if(skip){ready.then(reveal);return;}
     fbg.classList.remove("hidden");
     flash.classList.remove("burst");void flash.offsetWidth;flash.classList.add("burst");
     if(rarity===5){prism.classList.remove("burst");void prism.offsetWidth;prism.classList.add("burst");}
-    setTimeout(()=>{
-      layer.classList.add("hidden");fbg.classList.add("hidden");done();
-      setTimeout(()=>{flash.classList.remove("burst");prism.classList.remove("burst");},720);
-    },550);
+    setTimeout(()=>{ready.then(reveal);},550);
   };
   summonTimers.push(setTimeout(()=>summonDone(false),DUR));
 }
@@ -883,35 +908,53 @@ function showResult(result){
   const card=buildCard(it);card.classList.add("card-in");wrap.appendChild(card);
   if(result.isNew)wrap.appendChild(newBadge(it.rarity));
   const layer=$("resultLayer");
-  layer.style.opacity="0";layer.classList.remove("hidden");
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{layer.style.opacity="1";}));
+  /* fully opaque from the first frame: no fade-in over the idle screen
+     (the card's own card-in animation still plays over the result bg) */
+  layer.style.transition="none";layer.style.opacity="1";
+  layer.classList.remove("hidden");
+  void layer.offsetWidth;layer.style.transition="";
   $("bottomIdle").classList.add("hidden");
   $("bottomResult").classList.remove("hidden");
   $("drawBtn").disabled=false;$("drawL2").textContent="引く";
 }
+function decodeImage(src){
+  return new Promise(resolve=>{
+    const im=new Image();
+    let settled=false;
+    const finish=()=>{if(!settled){settled=true;resolve();}};
+    im.onload=()=>{if(im.decode)im.decode().then(finish,finish);else finish();};
+    im.onerror=finish;
+    setTimeout(finish,4000); /* never trap the player behind the summon */
+    im.src=src;
+    if(im.complete&&im.naturalWidth&&im.decode)im.decode().then(finish,finish);
+  });
+}
 function pull(){
-  if(busy)return;busy=true;stopPickup();
+  if(busy)return;busy=true;stopPickup(true);
   $("drawBtn").disabled=true;$("drawL2").textContent="召喚中";
   const result=draw();
-  const pre=new Image();pre.src=result.item.img;
-  summon(result,()=>{showResult(result);busy=false;});
+  const ready=decodeImage(result.item.img);
+  summon(result,ready,()=>{showResult(result);busy=false;});
 }
 $("drawBtn").addEventListener("click",pull);
 $("againBtn").addEventListener("click",()=>{
   if(busy)return;
+  /* summon (opaque) goes up first, then the result is hidden underneath
+     it in the same task: no idle frame between result and summon */
+  pull();
   $("resultLayer").classList.add("hidden");
   $("bottomResult").classList.add("hidden");
   $("bottomIdle").classList.remove("hidden");
-  pull();
 });
 $("backBtn").addEventListener("click",()=>{
   const layer=$("resultLayer");
+  const won=$("resultWrap").dataset.no;
+  if(won){const it=ITEMS.find(i=>i.no===+won);if(it){pickIdx=ITEMS.indexOf(it);setPickupImmediate(it);prepNext();}}
+  $("idleLayer").style.visibility="";
   layer.style.opacity="0";
   $("bottomResult").classList.add("hidden");
   $("bottomIdle").classList.remove("hidden");
   setTimeout(()=>{layer.classList.add("hidden");layer.style.opacity="1";},520);
-  const won=$("resultWrap").dataset.no;
-  if(won){const it=ITEMS.find(i=>i.no===+won);if(it){pickIdx=ITEMS.indexOf(it);showPickup(it);prepNext();}}
   startPickup();
 });
 
