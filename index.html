@@ -206,9 +206,12 @@ header .pill{pointer-events:auto}
 @keyframes sway{0%,100%{transform:rotateY(-9deg) rotateX(2.5deg)}50%{transform:rotateY(9deg) rotateX(-2.5deg)}}
 .flip-inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.35,.15,.2,1)}
 .flip-scene.flipped .flip-inner{transform:rotateY(180deg)}
+.flip-scene.flipped .face.front{pointer-events:none}
+.flip-scene.flipped .face.back{pointer-events:auto}
+.flip-scene.flipped .sway{animation:none}
 .face{position:absolute;inset:0;border-radius:1.35rem;overflow:hidden;background:#0b1130;border:1px solid;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.face.back{transform:rotateY(180deg);display:flex;flex-direction:column;
+.face.back{transform:rotateY(180deg);display:flex;flex-direction:column;pointer-events:none;
   background:linear-gradient(to bottom,#121a3d,#0a0f2c)}
 .r3 .face.front{border-color:rgba(201,216,234,.75);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 45px rgba(180,205,235,.20)}
 .r4 .face.front{border-color:rgba(220,188,110,.7);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 45px rgba(220,188,110,.16)}
@@ -284,7 +287,7 @@ header .pill{pointer-events:auto}
   border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);padding:16px;
   font-size:14px;line-height:1.625;color:#f1f5f9;white-space:pre-wrap;word-break:break-word;scrollbar-width:thin}
 .copy-wrap{position:relative;z-index:2;padding:0 24px 24px}
-.copy-btn{width:100%;min-height:44px;border-radius:999px;border:1px solid rgba(220,188,110,.75);
+.copy-btn{width:100%;min-height:54px;touch-action:manipulation;cursor:pointer;border-radius:999px;border:1px solid rgba(220,188,110,.75);
   background:rgba(10,17,48,.85);padding:10px 16px;font-family:var(--display);font-size:16px;font-weight:600;
   letter-spacing:.35em;text-indent:.35em;color:var(--gold-l);
   box-shadow:inset 0 0 0 1px rgba(220,188,110,.25),0 8px 22px rgba(0,0,0,.45)}
@@ -587,7 +590,7 @@ function effRates(){
 }
 function renderRates(){
   const r=effRates();
-   $("rates").innerHTML="排出確率"+[3,4,5].map(k=>
+   $("rates").innerHTML="排出確率"+[5,4,3].map(k=>
     '<span class="grp">'+sparkRow(k,10)+'<span class="pct">'+r[k].toFixed(1)+'%</span></span>').join("")+
     '<span style="margin:0 4px">（所持状況を反映）</span>';
 }
@@ -721,21 +724,30 @@ function buildCard(it){
     setRim(ry,rx);
   });
   scene.addEventListener("pointerleave",()=>{tilt.style.transform="";prism.style.translate="";setRim(0,0);});
-  scene.addEventListener("click",e=>{
-    if(e.target.closest(".copy-btn"))return;
-    if(dragged){dragged=false;return;}
-    if(e.target.closest(".prompt-panel")&&scene.classList.contains("flipped"))return;
-    scene.classList.toggle("flipped");
-  });
   const copyBtn=scene.querySelector(".copy-btn");
-  copyBtn.addEventListener("click",async e=>{
-    e.stopPropagation();
+  async function doCopy(){
     try{await navigator.clipboard.writeText(it.prompt);}
     catch(err){const ta=document.createElement("textarea");ta.value=it.prompt;
       document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();}
     copyBtn.textContent="COPIED";
     setTimeout(()=>{copyBtn.textContent="COPY";},2000);
+  }
+  scene.addEventListener("click",e=>{
+    if(scene.classList.contains("flipped")){
+      /* 3D hit-testing can report the tilt layer instead of the button,
+         so also accept taps geometrically inside the COPY area. */
+      const r=copyBtn.getBoundingClientRect(),pad=12;
+      if(e.clientX>=r.left-pad&&e.clientX<=r.right+pad&&
+         e.clientY>=r.top-pad&&e.clientY<=r.bottom+pad){doCopy();return;}
+      if(e.target.closest(".copy-wrap"))return;
+      if(e.target.closest(".prompt-panel"))return;
+    }
+    if(dragged){dragged=false;return;}
+    tilt.style.transform="";prism.style.translate="";setRim(0,0);
+    scene.classList.toggle("flipped");
   });
+  copyBtn.addEventListener("pointerdown",e=>{e.stopPropagation();});
+  copyBtn.addEventListener("click",e=>{e.stopPropagation();doCopy();});
   return scene;
 }
 function newBadge(rarity){
