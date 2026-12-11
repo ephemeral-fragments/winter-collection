@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>冬プロンプトガチャ</title>
 <meta name="description" content="冬のプロンプトガチャ — 引いたカードの裏面にプロンプト。ギャラリーに集めていこう。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
   --bg:#070b1e; --surface:#101736; --text:#eef6ff; --dim:#9db4d8; --border:#2b3a6e; --accent:#b9c9de;
   --gold:#dcbc6e; --gold-l:#f0deb2; --gold-m:#ecd9a0; --gold-d:#c49b45;
   --display:"Cormorant Garamond","Shippori Mincho","Hiragino Mincho ProN","YuMincho","Yu Mincho",serif;
-  --script:"Italianno",cursive;
+  --script:"Italianno","Cormorant Garamond",cursive;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -25,12 +25,13 @@ button{font-family:inherit;background:none;border:none;color:inherit;cursor:poin
 .fd{font-family:var(--display)}
 
 /* ---------- shell header / bottom ---------- */
-header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;background:var(--bg);position:relative;z-index:10}
+header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;background:var(--bg);position:relative;z-index:20}
 .pill{min-height:36px;padding:4px 16px;border-radius:999px;font-family:var(--display);font-size:11px;letter-spacing:.35em;
   display:inline-flex;align-items:center;gap:8px}
 .pill .lbl{margin-right:-.35em}
 .pill-gallery{border:1px solid rgba(220,188,110,.6);background:rgba(10,17,48,.7);color:var(--gold-l)}
 .pill-gallery:active{background:rgba(220,188,110,.25)}
+.pill-edit-spacer{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:var(--dim);visibility:hidden}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#04061a}
 #bottom{padding:8px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);position:relative;z-index:10}
 #bottom .inner{max-width:448px;margin:0 auto}
@@ -38,10 +39,10 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 /* ---------- shared layers ---------- */
 .layer{position:absolute;inset:0}
 .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.grain{position:absolute;inset:-60px;pointer-events:none;opacity:.05;z-index:6;
+.grain{position:absolute;inset:-60%;width:220%;height:220%;pointer-events:none;opacity:.05;z-index:6;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   animation:grain 7s steps(8) infinite}
-@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-30px,18px)}50%{transform:translate(22px,-26px)}75%{transform:translate(-14px,-30px)}}
+@keyframes grain{0%,100%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-3%)}}
 .spark-row{display:inline-flex;gap:3px;align-items:center}
 .spark-row svg{display:block}
 
@@ -54,9 +55,9 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
   92%{opacity:var(--fo)}100%{transform:translate3d(var(--drift),104vh,0) rotate(300deg);opacity:0}}
 .crystal{position:absolute;top:0;pointer-events:none;z-index:3;animation:crystalfall linear infinite}
 .crystal svg{display:block;animation:glitter ease-in-out infinite}
-@keyframes crystalfall{0%{transform:translate3d(0,-10vh,0) rotate(0)}100%{transform:translate3d(var(--drift),108vh,0) rotate(200deg)}}
-@keyframes glitter{0%,70%,100%{opacity:.58;transform:scale(1);filter:drop-shadow(0 0 4px rgba(190,225,255,.35))}
-  82%{opacity:1;transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(190,225,255,.7))}}
+@keyframes crystalfall{0%{transform:translate3d(0,-10vh,0) rotate(0);opacity:0}10%{opacity:.85}90%{opacity:.85}100%{transform:translate3d(var(--drift),108vh,0) rotate(200deg);opacity:0}}
+@keyframes glitter{0%,70%,100%{opacity:.55;transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,255,255,.4))}
+  82%{opacity:1;transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(190,225,255,.7))}90%{opacity:.65}}
 .idle-col{position:relative;z-index:5;display:flex;flex-direction:column;height:100%;padding:8px 20px 12px}
 .winter-row{display:flex;align-items:flex-end;justify-content:center;gap:8px}
 .winter-script{font-family:var(--script);font-size:3.2rem;line-height:.7;transform:rotate(-6deg);padding-right:4px;
@@ -79,11 +80,14 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 .arch-mark{position:absolute;bottom:12px;right:16px;z-index:3;font-family:var(--display);font-size:9px;letter-spacing:.5em;color:rgba(255,255,255,.55)}
 .plate{width:100%;max-width:448px;margin:16px auto 0}
 .plate .hair{height:1px;background:linear-gradient(90deg,transparent,rgba(220,188,110,.5),transparent)}
-.plate-row{display:flex;align-items:baseline;justify-content:space-between;padding-top:10px;transition:opacity .55s ease}
-.plate-row.fading{opacity:0}
+.plate-row{display:flex;align-items:baseline;justify-content:space-between;padding-top:10px;gap:12px}
+.plate-row.fade-swap{animation:fadeswap 1.1s ease both}
+@keyframes fadeswap{from{opacity:0}to{opacity:1}}
 .plate .exhibit{font-family:var(--display);font-size:10px;letter-spacing:.4em;color:var(--dim)}
 .plate .rar{display:inline-flex;gap:8px;align-items:center}
 .plate .rar .rl{font-family:var(--display);font-size:10px;letter-spacing:.45em}
+.arch-vertical{display:none}
+@media(min-width:640px){.idle-col{padding-left:32px;padding-right:32px}.winter-row{gap:16px}.moon-line{width:40px}.arch-vertical{display:block;position:absolute;right:-4px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:var(--display);font-size:11px;letter-spacing:.55em;color:rgba(220,188,110,.45);z-index:4}}
 .plate-note{margin-top:8px;text-align:center;font-size:10px;letter-spacing:.3em;text-indent:.3em;color:rgba(255,255,255,.4)}
 .rates{margin-bottom:12px;text-align:center;font-family:var(--display);font-size:11px;letter-spacing:.25em;color:var(--dim);line-height:1.9}
 .rates .grp{display:inline-flex;gap:6px;align-items:center;margin:0 6px;vertical-align:middle}
@@ -109,7 +113,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 #summonLayer .vignette{position:absolute;inset:0;background:radial-gradient(ellipse 72% 62% at 50% 46%,transparent 52%,rgba(2,3,14,.38) 82%,rgba(1,2,10,.72) 100%)}
 #veil{position:absolute;inset:0;background:#050214;z-index:8;animation:veil .7s ease both;pointer-events:none}
 @keyframes veil{from{opacity:1}to{opacity:0}}
-#starWrap{position:absolute;left:50%;transform:translateX(-50%);z-index:4;animation:starapproach cubic-bezier(.6,.04,.85,.4) both}
+#starWrap{position:absolute;left:50%;transform:translateX(-50%);aspect-ratio:1;z-index:4;animation:starapproach cubic-bezier(.6,.04,.85,.4) both}
 @keyframes starapproach{
   0%{top:-4%;width:min(9vw,58px);opacity:0;filter:brightness(.85)}
   8%{opacity:1}
@@ -119,29 +123,32 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
   100%{top:29%;width:min(62vw,430px);opacity:1;filter:brightness(1.75)}}
 #starWrap .halo{position:absolute;left:50%;top:50%;width:195%;aspect-ratio:1;transform:translate(-50%,-50%);
   border-radius:50%;animation:halopulse ease-in-out both;pointer-events:none}
-@keyframes halopulse{0%{transform:translate(-50%,-50%) scale(.8);opacity:.45}35%{transform:translate(-50%,-50%) scale(1.06);opacity:.8}
-  60%{transform:translate(-50%,-50%) scale(.9);opacity:.6}85%{transform:translate(-50%,-50%) scale(1.16);opacity:.95}
+@keyframes halopulse{0%{transform:translate(-50%,-50%) scale(.8);opacity:.45}30%{transform:translate(-50%,-50%) scale(1.06);opacity:.8}
+  55%{transform:translate(-50%,-50%) scale(.9);opacity:.6}80%{transform:translate(-50%,-50%) scale(1.16);opacity:.95}
   100%{transform:translate(-50%,-50%) scale(1.32);opacity:1}}
 #starWrap .innerglow{position:absolute;left:50%;top:50%;width:125%;aspect-ratio:1;transform:translate(-50%,-50%);
   border-radius:50%;filter:blur(6px);pointer-events:none}
-#starSvg{position:relative;display:block;width:100%;height:auto}
+#starSvg{position:relative;display:block;width:100%;height:100%}
 .shed{position:absolute;z-index:5;pointer-events:none;
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
-  animation:shed ease-in infinite}
-@keyframes shed{0%{transform:translate(0,0) scale(.35);opacity:0}25%{opacity:1;transform:translate(calc(var(--dx)*.4),2.5vh) scale(1)}
+  animation:shed ease-in infinite;animation-fill-mode:backwards;opacity:0}
+@keyframes shed{0%{transform:translate(0,0) scale(.35);opacity:0}18%{opacity:1;transform:translate(calc(var(--dx)*.3),2.4vh) scale(1)}
   100%{transform:translate(var(--dx),10vh) scale(.3);opacity:0}}
-#converge{position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;border:2px solid;opacity:0;pointer-events:none;z-index:6;transform:translate(-50%,-50%)}
+#converge{position:absolute;inset:0;border-radius:50%;border:2px solid;opacity:0;pointer-events:none;z-index:6}
 #converge.go{animation:converge .48s ease-in both}
-@keyframes converge{0%{transform:translate(-50%,-50%) scale(1.75);opacity:0}25%{opacity:.9}100%{transform:translate(-50%,-50%) scale(.5);opacity:0}}
+@keyframes converge{0%{transform:scale(1.75);opacity:0}25%{opacity:.9}100%{transform:scale(.5);opacity:0}}
 .summon-caption{position:absolute;left:0;right:0;bottom:13%;padding:0 24px;text-align:center;z-index:7;animation:captionin 1.4s ease both}
 @keyframes captionin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .summon-caption .word{margin-top:12px;font-family:var(--display);font-size:10px;letter-spacing:.55em;text-indent:.55em;color:rgba(255,255,255,.45)}
-.sparkle-pop{animation:sparkpop .65s ease both}
-@keyframes sparkpop{0%{transform:scale(.25) rotate(-18deg);filter:brightness(2.2)}55%{transform:scale(1.38) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.sparkle-pop{animation:sparkpop .65s cubic-bezier(.3,.7,.3,1) both}
+@keyframes sparkpop{0%{transform:scale(.25) rotate(-18deg);filter:brightness(2.2)}55%{transform:scale(1.38) rotate(6deg);filter:brightness(1.7)}100%{transform:scale(1) rotate(0)}}
 #skipBtn{position:absolute;bottom:16px;right:16px;z-index:30;min-height:36px;border-radius:999px;
   border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.4);backdrop-filter:blur(4px);
   padding:4px 16px;font-family:var(--display);font-size:11px;letter-spacing:.35em;color:rgba(255,255,255,.7)}
 #skipBtn .lbl{margin-right:-.35em}
+#flashBg{position:absolute;inset:0;z-index:38;pointer-events:none;background:#050214}
+#flashBg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#flashBg .fshade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(5,2,20,.55),transparent 45%,rgba(5,2,20,.7))}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:40;pointer-events:none}
 #flash.burst{animation:flashburst .65s ease-out both}
 @keyframes flashburst{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
@@ -150,12 +157,12 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 #prism.burst{animation:flashburst .65s ease-out both}
 
 /* ---------- result ---------- */
-#resultLayer{z-index:20;background:#050214;transition:opacity .52s ease}
+#resultLayer{z-index:20;background:#050214;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
 #resultLayer .rbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
 #resultLayer .rshade{position:absolute;inset:0;background:rgba(5,8,26,.45)}
 .halo80{position:absolute;left:50%;top:50%;width:80vmin;height:80vmin;transform:translate(-50%,-50%);
   border-radius:50%;opacity:.25;pointer-events:none}
-.result-col{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;height:100%;padding:12px 16px}
+.result-col{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:12px 16px}
 .result-head{text-align:center}
 .result-head .sr{font-family:var(--display);font-size:11px;letter-spacing:.55em;text-indent:.55em;color:var(--dim)}
 .result-head .hair{width:48px;height:1px;background:rgba(255,255,255,.25);margin:12px auto 0}
@@ -178,11 +185,11 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 .new-badge{position:absolute;left:4px;top:-44px;z-index:20;pointer-events:none}
 .new-badge .nb-in{position:relative;transform:rotate(-8deg);animation:newin .7s .4s cubic-bezier(.3,.7,.3,1) both}
 @keyframes newin{0%{opacity:0;transform:rotate(-16deg) scale(.4);filter:brightness(2.4)}
-  60%{transform:rotate(-5deg) scale(1.18)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+  55%{transform:rotate(-5deg) scale(1.18);filter:brightness(1.6)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
 .new-badge .nb-text{font-family:var(--display);font-size:2rem;font-weight:600;line-height:1;letter-spacing:.14em;
   background:linear-gradient(115deg,#fff6d8,#ecd9a0 30%,#c49b45 52%,#f6e8c0 72%,#dcbc6e);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:sheen 5s ease-in-out infinite alternate;
+  animation:sheen 5s ease-in-out infinite;
   filter:drop-shadow(0 1px 0 rgba(90,64,10,.85)) drop-shadow(0 0 10px rgba(236,217,160,.55)) drop-shadow(0 0 26px rgba(220,188,110,.35))}
 @keyframes sheen{from{background-position:0% 0}to{background-position:100% 0}}
 .new-badge .nb-sp{position:absolute;animation:nbtw 1.8s ease-in-out infinite}
@@ -216,9 +223,9 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
   background:radial-gradient(circle at var(--gx,50%) var(--gy,38%),rgba(255,255,255,.22),rgba(255,255,255,.05) 26%,transparent 48%)}
 .glitter-sp{position:absolute;pointer-events:none;
   clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
-  animation:glit ease-in-out infinite}
+  animation:glit ease-in-out infinite;animation-fill-mode:backwards;opacity:0}
 @keyframes glit{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
-.rim{position:absolute;inset:8px;border-radius:1.05rem;pointer-events:none}
+.rim{position:absolute;inset:8px;border-radius:1.05rem;pointer-events:none;transition:box-shadow .15s}
 .frame-line{position:absolute;pointer-events:none}
 .fl1{inset:8px;border-radius:1.05rem;border:1px solid}
 .fl2{inset:.85rem;border-radius:.85rem;border:1px solid}
@@ -247,7 +254,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 .ribbon .sweep{position:absolute;top:0;bottom:0;width:33%;left:0;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);
   transform:translateX(-140%) skewX(-18deg);animation:sweep 4.8s ease-in-out infinite}
-@keyframes sweep{0%,55%{transform:translateX(-140%) skewX(-18deg)}90%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes sweep{0%{transform:translateX(-140%) skewX(-18deg);opacity:0}18%{opacity:1}55%,100%{transform:translateX(260%) skewX(-18deg);opacity:0}}
 .nameplate-zone{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;flex-direction:column;align-items:center;padding-bottom:16px}
 .nameplate{display:flex;gap:10px;align-items:center;padding:6px 20px;background:rgba(7,11,32,.88);border:1px solid;
   clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%);
@@ -321,7 +328,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
   font-family:var(--display);font-size:14px;letter-spacing:.3em;color:#fecdd3}
 .reset-pill .lbl{margin-right:-.3em}
 .confirm-box{border-radius:16px;border:1px solid rgba(253,164,175,.35);background:rgba(76,5,25,.3);
-  padding:16px;text-align:center;max-width:448px;margin:0 auto}
+  padding:16px;text-align:center}
 .confirm-box .q{font-size:14px;color:#ffe4e6;line-height:1.7}
 .confirm-box .sub{margin-top:4px;font-size:12px;color:rgba(254,205,211,.8)}
 .confirm-box .row{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -340,7 +347,10 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
   background:rgba(255,255,255,.04);padding:8px 32px;font-family:var(--display);font-size:16px;letter-spacing:.25em;color:#fff;position:relative;z-index:5}
 .enlarged-back .lbl{margin-right:-.25em}
 @media (prefers-reduced-motion:reduce){
-  .sway,.prism-band,.back-band,.grain,.flake,.crystal,.crystal svg{animation:none!important}
+  .sway,.prism-band,.back-band,.grain,.flake,.crystal,.crystal svg,.glitter-sp,.nb-sp,.nb-text,.shed{animation:none!important}
+  #starWrap{animation:none!important;top:29%;width:min(62vw,430px);opacity:1}
+  #veil{animation:none!important;opacity:0}
+  .flip-inner{transition:none!important}
 }
 </style>
 </head>
@@ -348,6 +358,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 <div id="app">
   <header>
     <button class="pill pill-gallery" id="galleryBtn"></button>
+    <span class="pill pill-edit-spacer" aria-hidden="true"><span class="lbl">編集</span></span>
   </header>
 
   <div id="stage">
@@ -395,6 +406,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
             <img id="pickA" alt=""><img id="pickB" alt="">
             <div class="arch-shade"></div>
             <div class="arch-mark">WINTER COLLECTION</div>
+            <div class="arch-vertical">冬のプロンプト召喚</div>
           </div>
         </div>
         <div class="plate">
@@ -436,6 +448,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
       <div class="grain"></div>
       <div id="veil"></div>
     </section>
+    <div id="flashBg" class="hidden"><img id="flashBgImg" alt=""><div class="fshade"></div></div>
     <div id="prism"></div>
     <div id="flash"></div>
   </div>
@@ -474,7 +487,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
       <button class="reset-pill" id="resetBtn"><span class="lbl">リセット</span></button>
       <div class="confirm-box hidden" id="confirmBox">
         <p class="q">引いた履歴を消して、また一から集め直しますか？</p>
-        <p class="sub">ギャラリーの開放状況と排出率が最初に戻ります</p>
+        <p class="sub">全てのカードが未開放に戻り、出にくくなっていたカードも元の排出率に戻ります。</p>
         <div class="row">
           <button class="confirm-ok" id="confirmOk">リセットする</button>
           <button class="confirm-cancel" id="confirmCancel">やめる</button>
@@ -537,7 +550,7 @@ function rarHTML(rarity,size){
 
 $("galleryBtn").innerHTML=sparkle(10,"gold")+'<span class="lbl">ギャラリー</span>';
 $("drawL1").innerHTML=sparkle(10,"gold")+'<span class="t">SINGLE SUMMON</span>'+sparkle(10,"gold");
-$("idleBg").src=D.bg.idle; $("summonBg").src=D.bg.summon; $("resultBg").src=D.bg.summon;
+$("idleBg").src=D.bg.idle; $("summonBg").src=D.bg.summon; $("resultBg").src=D.bg.summon; $("flashBgImg").src=D.bg.summon;
 
 /* ---- snow: 30 flakes + 5 crystals ---- */
 (function snow(){
@@ -556,8 +569,8 @@ $("idleBg").src=D.bg.idle; $("summonBg").src=D.bg.summon; $("resultBg").src=D.bg
     const sz=Math.round(26+Math.random()*22);
     html+='<span class="crystal" style="left:'+(4+Math.random()*88)+'%;width:'+sz+'px;height:'+sz+'px;'+
       '--drift:'+((Math.random()*14-7).toFixed(1))+'vw;animation-duration:'+(17+Math.random()*12).toFixed(1)+'s;'+
-      'animation-delay:'+(-Math.random()*20).toFixed(1)+'s"><span style="display:block;width:100%;height:100%;'+
-      'animation:glitter '+(4.5+Math.random()*4).toFixed(1)+'s ease-in-out infinite;animation-delay:'+(-Math.random()*6).toFixed(1)+'s">'+
+      'animation-delay:'+(-Math.random()*24).toFixed(1)+'s"><span style="display:block;width:100%;height:100%;'+
+      'animation:glitter '+(4.5+Math.random()*4).toFixed(1)+'s ease-in-out infinite;animation-delay:'+(Math.random()*5).toFixed(1)+'s">'+
       flake+"</span></span>";
   }
   zone.innerHTML=html;
@@ -571,7 +584,7 @@ function effRates(){
 }
 function renderRates(){
   const r=effRates();
-  $("rates").innerHTML="排出確率"+[5,4,3].map(k=>
+   $("rates").innerHTML="排出確率"+[3,4,5].map(k=>
     '<span class="grp">'+sparkRow(k,10)+'<span class="pct">'+r[k].toFixed(1)+'%</span></span>').join("")+
     '<span style="margin:0 4px">（所持状況を反映）</span>';
 }
@@ -582,10 +595,9 @@ let pickIdx=Math.floor(Math.random()*ITEMS.length);
 let pickFront=$("pickA"),pickBack=$("pickB"),pickTimer=null,plateBusy=false;
 function setPlate(it){
   const row=$("plateRow");
-  const apply=()=>{$("pickExhibit").textContent="EXHIBIT "+pad(it.no);
-    $("pickRar").innerHTML=rarHTML(it.rarity,12);row.classList.remove("fading");plateBusy=false;};
-  if(plateBusy){apply();return;}
-  plateBusy=true;row.classList.add("fading");setTimeout(apply,550);
+  $("pickExhibit").textContent="EXHIBIT "+pad(it.no);
+  $("pickRar").innerHTML=rarHTML(it.rarity,12);
+  row.classList.remove("fade-swap");void row.offsetWidth;row.classList.add("fade-swap");
 }
 function showPickup(it,immediate){
   const img=new Image();
@@ -599,9 +611,14 @@ function showPickup(it,immediate){
   img.src=it.img;
 }
 showPickup(ITEMS[pickIdx],true);
-function startPickup(){stopPickup();pickTimer=setInterval(()=>{
+let nextPick=null;
+function prepNext(){
   let n;do{n=Math.floor(Math.random()*ITEMS.length);}while(n===pickIdx&&ITEMS.length>1);
-  pickIdx=n;showPickup(ITEMS[pickIdx]);
+  nextPick=n;const im=new Image();im.src=ITEMS[n].img;if(im.decode)im.decode().catch(()=>{});
+}
+prepNext();
+function startPickup(){stopPickup();pickTimer=setInterval(()=>{
+  pickIdx=(nextPick==null?pickIdx:nextPick);showPickup(ITEMS[pickIdx]);prepNext();
 },4200);}
 function stopPickup(){if(pickTimer)clearInterval(pickTimer);pickTimer=null;}
 startPickup();
@@ -610,6 +627,7 @@ startPickup();
 const GLIT_C={3:["#ffffff","#dfe9f5","#aec6e2"],4:["#ffffff","#f3e5bb","#ecd9a0"],
   5:["#ff8fb2","#ffb35c","#ffe066","#8fe388","#6fd3e7","#9aa8ff","#d99aff"]};
 const RIM_C={3:"215,232,250",4:"255,241,203",5:"206,192,255"};
+const RIM_BASE={3:"180,205,235",4:"220,188,110",5:"186,158,255"};
 function cornerSVG(rarity){
   const id="cg"+(++gid);
   const stroke=rarity===3?"#cfdff2":rarity===4?"#dcbc6e":"url(#"+id+")";
@@ -636,7 +654,7 @@ function buildCard(it){
     const sz=(3+Math.random()*5).toFixed(1),c=GLIT_C[r][i%GLIT_C[r].length];
     glitter+='<span class="glitter-sp" style="left:'+(6+Math.random()*88)+'%;top:'+(5+Math.random()*90)+'%;'+
       'width:'+sz+'px;height:'+sz+'px;background:'+c+';box-shadow:0 0 6px 1px '+c+';'+
-      'animation-duration:'+(1.6+Math.random()*2.6).toFixed(2)+'s;animation-delay:'+(-Math.random()*3).toFixed(2)+'s"></span>';
+      'animation-duration:'+(1.6+Math.random()*2.6).toFixed(2)+'s;animation-delay:'+(Math.random()*3).toFixed(2)+'s"></span>';
   }
   let foil="";
   if(r===5){
@@ -648,8 +666,8 @@ function buildCard(it){
       else if(edge===2)pos="left:2.3%;top:"+(4+Math.random()*92)+"%";
       else pos="left:97.7%;top:"+(4+Math.random()*92)+"%";
       foil+='<span class="glitter-sp" style="'+pos+';width:'+sz+'px;height:'+sz+'px;background:'+c+
-        ';box-shadow:0 0 6px 1px '+c+';animation-duration:'+(1.6+Math.random()*2.6).toFixed(2)+
-        's;animation-delay:'+(-Math.random()*3).toFixed(2)+'s"></span>';
+        ';box-shadow:0 0 6px 1px '+c+';animation-duration:'+(1.8+Math.random()*2.8).toFixed(2)+
+        's;animation-delay:'+(Math.random()*3).toFixed(2)+'s"></span>';
     }
   }
   const lines=r===5
@@ -680,10 +698,10 @@ function buildCard(it){
   const tilt=scene.querySelector(".tilt"),rim=scene.querySelector(".rim");
   const prism=scene.querySelector(".prism-band");
   function setRim(tx,ty){
-    const hi=.38,base=r===5?.12:.09;
+    if(!tx&&!ty){rim.style.boxShadow="inset 0 0 20px rgba("+RIM_BASE[r]+","+(.09*HOLO)+")";return;}
     rim.style.boxShadow=
-      "inset "+(-tx*1.2)+"px "+(ty*1.2)+"px 18px rgba("+RIM_C[r]+","+hi+"),"+
-      "inset 0 0 12px rgba("+RIM_C[r]+","+base+")";
+      "inset "+(-tx*.9)+"px "+(ty*.9)+"px 16px rgba("+RIM_C[r]+","+(.38*HOLO)+"),"+
+      "inset 0 0 24px rgba("+RIM_BASE[r]+","+(.12*HOLO)+")";
   }
   setRim(0,0);
   let downX=0,downY=0,dragged=false;
@@ -746,12 +764,12 @@ function draw(){
 }
 
 /* ---- summon ---- */
-const MODE={silver:{word:"SILVER",count:3,glow:"#c7d8ea",shed:["#ffffff","#dfe9f5","#b9c9de"]},
+const MODE={silver:{word:"SILVER",count:3,glow:"#dfe9f5",shed:["#ffffff","#dfe9f5","#b9c9de"]},
             gold:{word:"GOLD",count:4,glow:"#ecd9a0",shed:["#f6e2a8","#ecd9a0","#e3b959"]},
             rainbow:{word:"RAINBOW",count:5,glow:"#ffb8d9",
               shed:["#ff8fb2","#ffb35c","#ffe066","#8fe388","#6fd3e7","#9aa8ff","#d99aff"]}};
 function starSVG(glow){
-  return '<svg id="starSvg" viewBox="0 0 200 260" style="filter:drop-shadow(0 0 18px '+glow+'aa) drop-shadow(0 0 52px '+glow+'55)">'+
+  return '<svg id="starSvg" viewBox="0 0 200 200" preserveAspectRatio="none" style="filter:drop-shadow(0 0 18px '+glow+'aa) drop-shadow(0 0 52px '+glow+'55)">'+
    '<defs>'+
    '<linearGradient id="stA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/>'+
    '<stop offset="45%" stop-color="#a8c2e0"/><stop offset="100%" stop-color="#5f7fa6"/></linearGradient>'+
@@ -759,16 +777,16 @@ function starSVG(glow){
    '<stop offset="55%" stop-color="#93b1d4"/><stop offset="100%" stop-color="#4f6d94"/></linearGradient>'+
    '<radialGradient id="stCore" cx=".5" cy=".5" r=".5"><stop offset="0%" stop-color="#fff"/>'+
    '<stop offset="55%" stop-color="rgba(255,255,255,.55)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/></radialGradient></defs>'+
-   '<circle cx="100" cy="130" r="44" fill="url(#stCore)"/>'+
-   '<path d="M100 2 L116 114 L198 130 L116 146 L100 258 L84 146 L2 130 L84 114 Z" fill="url(#stA)" opacity=".95"/>'+
-   '<path d="M100 2 L116 114 L100 130 L84 114 Z" fill="rgba(255,255,255,.55)"/>'+
-   '<path d="M198 130 L116 146 L100 130 L116 114 Z" fill="url(#stB)" opacity=".85"/>'+
-   '<path d="M100 258 L84 146 L100 130 L116 146 Z" fill="rgba(190,215,245,.5)"/>'+
-   '<path d="M2 130 L84 114 L100 130 L84 146 Z" fill="url(#stB)" opacity=".7"/>'+
-   '<path d="M100 42 L110 120 L170 130 L110 140 L100 218 L90 140 L30 130 L90 120 Z" fill="rgba(255,255,255,.4)"/>'+
-   '<path d="M100 42 L110 120 L100 130 L90 120 Z" fill="rgba(255,255,255,.6)"/>'+
-   '<path d="M100 2 L116 114 L198 130 L116 146 L100 258 L84 146 L2 130 L84 114 Z" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>'+
-   '<path d="M100 2 L100 258 M2 130 L198 130 M84 114 L116 146 M116 114 L84 146" stroke="rgba(255,255,255,.55)" stroke-width="1"/><circle cx="100" cy="130" r="6" fill="#fff"/></svg>';
+   '<circle cx="100" cy="100" r="44" fill="url(#stCore)"/>'+
+   '<path d="M100 2 L116 84 L198 100 L116 116 L100 198 L84 116 L2 100 L84 84 Z" fill="url(#stA)" opacity=".95"/>'+
+   '<path d="M100 2 L116 84 L100 100 L84 84 Z" fill="rgba(255,255,255,.55)"/>'+
+   '<path d="M198 100 L116 116 L100 100 L116 84 Z" fill="url(#stB)" opacity=".85"/>'+
+   '<path d="M100 198 L84 116 L100 100 L116 116 Z" fill="rgba(190,215,245,.5)"/>'+
+   '<path d="M2 100 L84 84 L100 100 L84 116 Z" fill="url(#stB)" opacity=".7"/>'+
+   '<path d="M100 32 L110 90 L170 100 L110 110 L100 168 L90 110 L30 100 L90 90 Z" fill="rgba(255,255,255,.4)"/>'+
+   '<path d="M100 32 L110 90 L100 100 L90 90 Z" fill="rgba(255,255,255,.6)"/>'+
+   '<path d="M100 2 L116 84 L198 100 L116 116 L100 198 L84 116 L2 100 L84 84 Z" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1"/>'+
+   '<path d="M100 2 L100 198 M2 100 L198 100 M84 84 L116 116 M116 84 L84 116" stroke="rgba(255,255,255,.55)" stroke-width="1"/><circle cx="100" cy="100" r="6" fill="#fff"/></svg>';
 }
 let busy=false,summonTimers=[],summonDone=null;
 function setMode(mode){
@@ -779,7 +797,7 @@ function setMode(mode){
     "radial-gradient(circle,"+m.glow+"40 0%,transparent 65%)";
   const old=wrap.querySelector("#starSvg");
   if(old)old.outerHTML=starSVG(m.glow);
-  wrap.querySelectorAll(".shed").forEach((s,i)=>{s.style.background=m.shed[i%m.shed.length];});
+  wrap.querySelectorAll(".shed").forEach((s,i)=>{const c=m.shed[i%m.shed.length];s.style.background=c;s.style.boxShadow="0 0 8px 2px "+c;});
   const cap=$("summonCaption");
   cap.style.animation="none";void cap.offsetWidth;cap.style.animation="";
   let row='<span class="spark-row">';
@@ -794,18 +812,18 @@ function summon(result,done){
   const DUR=rarity===3?2100:rarity===4?2600:3500;
   layer.classList.remove("hidden");
   const sky=$("summonBg");sky.style.animation="none";void sky.offsetWidth;
-  sky.style.animationDuration=DUR+"ms";sky.style.animation="";
+  sky.style.animation="";sky.style.animationDuration=DUR+"ms";
   let shed="";
   for(let i=0;i<7;i++){
     const sz=(5+Math.random()*8).toFixed(0);
-    shed+='<span class="shed" style="left:'+(18+Math.random()*64)+'%;top:'+(22+Math.random()*46)+'%;'+
+    shed+='<span class="shed" style="left:'+(10+Math.random()*80)+'%;top:'+(6+Math.random()*55)+'%;'+
       'width:'+sz+'px;height:'+sz+'px;--dx:'+((Math.random()*34-17).toFixed(0))+'px;'+
-      'animation-duration:'+(1+Math.random()*.9).toFixed(2)+'s;animation-delay:'+(-Math.random()).toFixed(2)+'s"></span>';
+      'animation-duration:'+(1+Math.random()*.9).toFixed(2)+'s;animation-delay:'+(Math.random()*1.8).toFixed(2)+'s"></span>';
   }
   wrap.innerHTML='<div class="halo"></div><div class="innerglow"></div>'+starSVG(MODE.silver.glow)+
     shed+'<div id="converge"></div>';
   wrap.style.animation="none";void wrap.offsetWidth;
-  wrap.style.animationDuration=DUR+"ms";wrap.style.animation="";
+  wrap.style.animation="";wrap.style.animationDuration=DUR+"ms";
   wrap.querySelector(".halo").style.animationDuration=DUR+"ms";
   const veil=$("veil");veil.style.animation="none";void veil.offsetWidth;veil.style.animation="";
   setMode("silver");
@@ -821,17 +839,22 @@ function summon(result,done){
     c.classList.add("go");
   },Math.max(0,DUR-480)));
   let finished=false;
-  summonDone=()=>{
+  summonDone=(skip)=>{
     if(finished)return;finished=true;
     summonTimers.forEach(clearTimeout);summonTimers=[];
-    const flash=$("flash"),prism=$("prism");
+    if(skip){layer.classList.add("hidden");done();return;}
+    const flash=$("flash"),prism=$("prism"),fbg=$("flashBg");
+    fbg.classList.remove("hidden");
     flash.classList.remove("burst");void flash.offsetWidth;flash.classList.add("burst");
     if(rarity===5){prism.classList.remove("burst");void prism.offsetWidth;prism.classList.add("burst");}
-    setTimeout(()=>{layer.classList.add("hidden");done();},550);
+    setTimeout(()=>{
+      layer.classList.add("hidden");fbg.classList.add("hidden");done();
+      setTimeout(()=>{flash.classList.remove("burst");prism.classList.remove("burst");},720);
+    },550);
   };
-  summonTimers.push(setTimeout(()=>summonDone(),DUR));
+  summonTimers.push(setTimeout(()=>summonDone(false),DUR));
 }
-$("skipBtn").addEventListener("click",()=>{if(summonDone)summonDone();});
+$("skipBtn").addEventListener("click",()=>{if(summonDone)summonDone(true);});
 
 function haloBg(rarity){
   const c=rarity===3?"#c7d8ea":"#ecd9a0";
@@ -845,7 +868,8 @@ function showResult(result){
   const card=buildCard(it);card.classList.add("card-in");wrap.appendChild(card);
   if(result.isNew)wrap.appendChild(newBadge(it.rarity));
   const layer=$("resultLayer");
-  layer.style.opacity="1";layer.classList.remove("hidden");
+  layer.style.opacity="0";layer.classList.remove("hidden");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{layer.style.opacity="1";}));
   $("bottomIdle").classList.add("hidden");
   $("bottomResult").classList.remove("hidden");
   $("drawBtn").disabled=false;$("drawL2").textContent="引く";
@@ -872,7 +896,7 @@ $("backBtn").addEventListener("click",()=>{
   $("bottomIdle").classList.remove("hidden");
   setTimeout(()=>{layer.classList.add("hidden");layer.style.opacity="1";},520);
   const won=$("resultWrap").dataset.no;
-  if(won){const it=ITEMS.find(i=>i.no===+won);if(it){pickIdx=ITEMS.indexOf(it);showPickup(it);}}
+  if(won){const it=ITEMS.find(i=>i.no===+won);if(it){pickIdx=ITEMS.indexOf(it);showPickup(it);prepNext();}}
   startPickup();
 });
 
@@ -898,7 +922,7 @@ function renderGallery(){
         '<span class="g-no">'+pad(it.no)+"</span>"+
         '<div class="nf-zone">'+
         '<svg class="nf-svg" viewBox="0 0 100 36" aria-hidden="true">'+
-        '<text x="50" y="26" text-anchor="middle" font-family="Italianno,cursive" font-size="31" '+
+        '<text x="50" y="27" text-anchor="middle" font-family="Italianno,cursive" font-size="31" '+
         'textLength="94" lengthAdjust="spacingAndGlyphs" fill="#ffffff">Not Found...</text></svg>'+
         '<span class="nf-orn"><span class="ln"></span>'+sparkle(8,"silver")+'<span class="ln rev"></span></span>'+
         "</div>";
