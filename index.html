@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>冬プロンプトガチャ</title>
+<title>冬プロンプトガチャ — Winter Collection</title>
 <meta name="description" content="冬のプロンプトガチャ — 引いたカードの裏面にプロンプト。ギャラリーに集めていこう。">
+<meta property="og:title" content="冬プロンプトガチャ — Winter Collection">
+<meta property="og:description" content="冬のプロンプトガチャ — 引いたカードの裏面にプロンプト。ギャラリーに集めていこう。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ephemeral-fragments.github.io/winter-collection/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Italianno&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -25,11 +29,12 @@ button{font-family:inherit;background:none;border:none;color:inherit;cursor:poin
 .fd{font-family:var(--display)}
 
 /* ---------- shell header / bottom ---------- */
-header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;background:var(--bg);position:relative;z-index:20}
+header{display:flex;justify-content:flex-end;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 8px;background:transparent;position:absolute;top:0;left:0;right:0;z-index:45;pointer-events:none}
+header .pill{pointer-events:auto}
 .pill{min-height:36px;padding:4px 16px;border-radius:999px;font-family:var(--display);font-size:11px;letter-spacing:.35em;
   display:inline-flex;align-items:center;gap:8px}
 .pill .lbl{margin-right:-.35em}
-.pill-gallery{border:1px solid rgba(220,188,110,.6);background:rgba(10,17,48,.7);color:var(--gold-l)}
+.pill-gallery{border:1px solid rgba(220,188,110,.6);background:rgba(10,17,48,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.35);color:var(--gold-l)}
 .pill-gallery:active{background:rgba(220,188,110,.25)}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#04061a}
 #bottom{padding:8px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);position:relative;z-index:10}
@@ -57,7 +62,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 @keyframes crystalfall{0%{transform:translate3d(0,-10vh,0) rotate(0);opacity:0}10%{opacity:.85}90%{opacity:.85}100%{transform:translate3d(var(--drift),108vh,0) rotate(200deg);opacity:0}}
 @keyframes glitter{0%,70%,100%{opacity:.55;transform:scale(1);filter:drop-shadow(0 0 2px rgba(255,255,255,.4))}
   82%{opacity:1;transform:scale(1.14);filter:drop-shadow(0 0 10px rgba(255,255,255,.95)) drop-shadow(0 0 22px rgba(190,225,255,.7))}90%{opacity:.65}}
-.idle-col{position:relative;z-index:5;display:flex;flex-direction:column;height:100%;padding:8px 20px 12px}
+.idle-col{position:relative;z-index:5;display:flex;flex-direction:column;height:100%;padding:calc(64px + env(safe-area-inset-top)) 20px 12px}
 .winter-row{display:flex;align-items:flex-end;justify-content:center;gap:8px}
 .winter-script{font-family:var(--script);font-size:3.2rem;line-height:.7;transform:rotate(-6deg);padding-right:4px;
   background:linear-gradient(to bottom right,#fff,#e6eefb 55%,#e8cf8f);
@@ -161,7 +166,7 @@ header{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px 8px;backg
 #resultLayer .rshade{position:absolute;inset:0;background:rgba(5,8,26,.45)}
 .halo80{position:absolute;left:50%;top:50%;width:80vmin;height:80vmin;transform:translate(-50%,-50%);
   border-radius:50%;opacity:.25;pointer-events:none}
-.result-col{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:12px 16px}
+.result-col{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:calc(68px + env(safe-area-inset-top)) 16px 12px}
 .result-head{text-align:center}
 .result-head .sr{font-family:var(--display);font-size:11px;letter-spacing:.55em;text-indent:.55em;color:var(--dim)}
 .result-head .hair{width:48px;height:1px;background:rgba(255,255,255,.25);margin:12px auto 0}
